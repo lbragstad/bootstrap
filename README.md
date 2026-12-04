@@ -42,6 +42,7 @@ roles/tmux        tpm and the tmux plugins
 roles/fonts       Hack Nerd Font (Fedora; macOS gets it as a cask)
 roles/gnome       workspace keybindings and the dock (Fedora)
 configs/          the actual configuration files, symlinked into place
+skills/           agent skills, linked into ~/.agents/skills
 bin/              helper scripts, symlinked into ~/.local/bin
 nvim/             neovim configuration, symlinked to ~/.config/nvim
 ```

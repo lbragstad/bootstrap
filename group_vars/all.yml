@@ -152,6 +152,11 @@ pi_package: "@earendil-works/pi-coding-agent"
 pi_config_dir: "{{ ansible_facts['env']['HOME'] }}/.pi"
 pi_agent_dir: "{{ ansible_facts['env']['HOME'] }}/.pi/agent"
 
+# Agent skills tracked in skills/ and linked into ~/.agents/skills. Keep this
+# list to skills that contain no private detail.
+agent_skills:
+  - code-review
+
 # GNOME keybindings and dock, applied on Fedora only.
 gnome_settings:
   - schema: org.gnome.desktop.wm.keybindings

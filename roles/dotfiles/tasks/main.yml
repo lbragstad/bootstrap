@@ -62,6 +62,23 @@
     state: link
     force: true
 
+# Skills are directories under ~/.agents/skills; each one holds a SKILL.md
+# that pi reads to pick up the skill. Only skills that are safe to publish
+# live in this repository; anything work-specific stays out of git.
+- name: Create the agent skills directory
+  ansible.builtin.file:
+    path: "{{ home }}/.agents/skills"
+    state: directory
+    mode: "0755"
+
+- name: Link the agent skills
+  ansible.builtin.file:
+    src: "{{ bootstrap_repo }}/skills/{{ item }}/SKILL.md"
+    dest: "{{ home }}/.agents/skills/{{ item }}/SKILL.md"
+    state: link
+    force: true
+  loop: "{{ agent_skills | default([]) }}"
+
 - name: Drop the alacritty config left behind by an older bootstrap
   ansible.builtin.file:
     path: "{{ home }}/.alacritty.yml"
