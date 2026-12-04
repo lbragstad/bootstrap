@@ -1,0 +1,31 @@
+---
+# See the notes on npm_prefix: this installs into ~/.npm-global so it needs no
+# sudo. npm creates the prefix itself, but it then owns the permissions, so
+# make it here the way site.yml makes ~/.local/bin.
+- name: Create the npm prefix
+  ansible.builtin.file:
+    path: "{{ npm_prefix }}"
+    state: directory
+    mode: "0755"
+
+# npm lives in the brew prefix on macOS and in /usr/bin on Fedora, and the
+# first is not necessarily on the PATH ansible inherits, so put it in front.
+#
+# The module reads npm list --global to decide whether to act, so a re-run
+# costs one query and changes nothing. There is no pinned version to key off
+# the way vale and ant have, so an ungated latest would quietly upgrade the
+# agent on every run; install when missing, upgrade only under --tags update.
+- name: Install the pi coding agent
+  community.general.npm:
+    name: "{{ pi_package }}"
+    global: true
+    ignore_scripts: true
+    state: "{{ 'latest' if bootstrap_update | bool else 'present' }}"
+  environment:
+    PATH: "{{ homebrew_prefix }}/bin:{{ ansible_facts['env']['PATH'] }}"
+    NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
+  tags: [update]
+
+# The agent directory and the instruction file in it belong to the dotfiles
+# role, next to the rest of the symlinked configuration. This role installs
+# the binary only, so --tags configure still sets pi up on its own.

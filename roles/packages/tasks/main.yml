@@ -12,3 +12,8 @@
 # this the one part of the role that needs no per-platform branch.
 - name: Install the ant cli
   ansible.builtin.import_tasks: ant.yml
+
+# Also platform-independent: pi comes from npm on both, and node is already in
+# each package list for mason.
+- name: Install the pi coding agent
+  ansible.builtin.import_tasks: pi.yml

@@ -40,6 +40,28 @@
     state: link
     force: true
 
+# pi reads AGENTS.md from its agent directory and applies it in every working
+# directory; see the note on pi_config_dir. The mode is 0700 rather than 0755
+# because auth.json lands in the same directory.
+- name: Create the pi agent directory
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ pi_config_dir }}"
+    - "{{ pi_agent_dir }}"
+
+# The file is named AGENTS.md at the far end because that is the name pi looks
+# for. configs/ holds it under a pi- prefix so the repository shows whose
+# instructions these are.
+- name: Link the pi agent instructions
+  ansible.builtin.file:
+    src: "{{ bootstrap_repo }}/configs/pi-agents.md"
+    dest: "{{ pi_agent_dir }}/AGENTS.md"
+    state: link
+    force: true
+
 - name: Drop the alacritty config left behind by an older bootstrap
   ansible.builtin.file:
     path: "{{ home }}/.alacritty.yml"

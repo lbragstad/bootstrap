@@ -133,6 +133,25 @@ ant_url: >-
   https://github.com/anthropics/anthropic-cli/releases/download/v{{ ant_version }}/ant_{{ ant_version }}_{{
   ant_asset }}
 
+# The pi coding agent ships only on npm, so both platforms install it the same
+# way. A plain npm install -g writes to the npm prefix, which is /usr/local on
+# Fedora and the brew prefix on macOS; both need sudo, and everything else
+# hand-installed here stays sudo-free. Point npm at a prefix under $HOME
+# instead. configs/zshrc already puts its bin directory on PATH.
+#
+# --ignore-scripts blocks the package's install hooks, so nothing in the
+# dependency tree runs arbitrary code during the install.
+#
+#
+# pi names its configuration directory after itself, so the published package
+# reads ~/.pi and keeps auth.json, settings.json, sessions, themes, tools and
+# prompts one level down in ~/.pi/agent. pi makes the directories on first
+# start, so these tasks only put them there early.
+npm_prefix: "{{ ansible_facts['env']['HOME'] }}/.npm-global"
+pi_package: "@earendil-works/pi-coding-agent"
+pi_config_dir: "{{ ansible_facts['env']['HOME'] }}/.pi"
+pi_agent_dir: "{{ ansible_facts['env']['HOME'] }}/.pi/agent"
+
 # GNOME keybindings and dock, applied on Fedora only.
 gnome_settings:
   - schema: org.gnome.desktop.wm.keybindings
