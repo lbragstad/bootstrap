@@ -62,6 +62,16 @@
     state: link
     force: true
 
+# pi reads tool permission rules from this file in the agent directory, but
+# only through the pi-permissions package, which the packages role installs.
+# configs/ holds it under a pi- prefix to match pi-agents.md.
+- name: Link the pi permissions
+  ansible.builtin.file:
+    src: "{{ bootstrap_repo }}/configs/pi-permissions.json"
+    dest: "{{ pi_agent_dir }}/permissions.json"
+    state: link
+    force: true
+
 # Skills are directories under ~/.agents/skills; each one holds a SKILL.md
 # that pi reads to pick up the skill. Only skills that are safe to publish
 # live in this repository; anything work-specific stays out of git.

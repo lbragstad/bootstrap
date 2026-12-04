@@ -26,6 +26,21 @@
     NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
   tags: [update]
 
+# pi reads tool permission rules only through this extension, so the binary
+# alone is not enough. `pi install` is idempotent: on a re-run it prints "up
+# to date" and leaves settings.json alone when the entry is already there.
+# configs/pi-permissions.json, which the extension reads, is linked by the
+# dotfiles role.
+- name: Install the pi permissions extension
+  ansible.builtin.command:
+    cmd: "{{ npm_prefix }}/bin/pi install npm:pi-permissions"
+  register: pi_permissions_install
+  changed_when: "'up to date' not in pi_permissions_install.stdout"
+  environment:
+    PATH: "{{ homebrew_prefix }}/bin:{{ ansible_facts['env']['PATH'] }}"
+    NPM_CONFIG_PREFIX: "{{ npm_prefix }}"
+
 # The agent directory and the instruction file in it belong to the dotfiles
 # role, next to the rest of the symlinked configuration. This role installs
-# the binary only, so --tags configure still sets pi up on its own.
+# the binary and the permissions extension only, so --tags configure still
+# sets pi up on its own.

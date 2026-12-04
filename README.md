@@ -36,7 +36,8 @@ roles/packages    dnf + flatpak on Fedora, Homebrew formulae + casks on macOS,
                   plus the ant cli and the pi coding agent on both
 roles/shell       zsh as the login shell, oh-my-zsh, git completion, gvm
 roles/dotfiles    symlinks configs/ into $HOME, renders ~/.gitconfig,
-                  links configs/pi-agents.md to ~/.pi/agent/AGENTS.md
+                  links configs/pi-agents.md to ~/.pi/agent/AGENTS.md and
+                  configs/pi-permissions.json to ~/.pi/agent/permissions.json
 roles/neovim      neovim itself, the config symlink, packer and mason
 roles/tmux        tpm and the tmux plugins
 roles/fonts       Hack Nerd Font (Fedora; macOS gets it as a cask)
