@@ -1,0 +1,47 @@
+---
+# The install method that upstream advertises first is its install script,
+# which writes into /usr/local/bin under sudo. Everything else hand-installed
+# in this repository lands in ~/.local/bin, which is already on PATH, so this
+# takes the release archive instead and stays sudo-free.
+#
+# The version pin only sets the starting point for a fresh machine. The
+# upgrade task at the bottom keeps the binary current on --tags update, so
+# the pin goes stale over time and that is fine — bump it only when you want
+# a known-good fallback, not to stay current.
+#
+# The idempotency problem is ant's and vale's: unarchive would re-download on
+# every run if left to decide for itself, and creates: would pin whatever is
+# already on disk, so compare versions instead — that way the install also
+# covers an explicit downgrade to the pin. The binary prints "tuicr <x.y.z>",
+# so the pinned version is a plain substring check against its output.
+- name: Check the installed tuicr version
+  ansible.builtin.command:
+    cmd: "{{ local_bin }}/tuicr --version"
+  register: packages_tuicr
+  changed_when: false
+  failed_when: false
+  tags: [update]
+
+- name: Install tuicr
+  ansible.builtin.unarchive:
+    src: "{{ tuicr_url }}"
+    dest: "{{ local_bin }}"
+    remote_src: true
+    include: [tuicr]
+    mode: "0755"
+  when: tuicr_version not in packages_tuicr.stdout | default('', true)
+  tags: [update]
+
+# tuicr update replaces the running binary in place with the matching GitHub
+# release asset, after SHA-256 verification, so it works on the unarchived
+# binary that the task above installs. This keeps --tags update current
+# without a manual tuicr_version bump; the pin in group_vars/all.yml then
+# only sets the starting point for a fresh machine. See
+# https://github.com/agavra/tuicr/blob/main/docs/CLI.md#updating.
+- name: Upgrade tuicr in place
+  ansible.builtin.command:
+    cmd: "{{ local_bin }}/tuicr update"
+  register: packages_tuicr_upgrade
+  changed_when: "'up to date' not in packages_tuicr_upgrade.stdout"
+  when: bootstrap_update | bool
+  tags: [update]

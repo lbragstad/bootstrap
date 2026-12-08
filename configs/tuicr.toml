@@ -1,0 +1,6 @@
+# tuicr reads this file from ~/.config/tuicr/config.toml. See
+# https://github.com/agavra/tuicr/blob/main/docs/CONFIG.md for every option.
+
+# :edit and :e open files in neovim.
+editor = "nvim"
+diff_view = "side-by-side"

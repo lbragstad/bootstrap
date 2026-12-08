@@ -40,6 +40,22 @@
     state: link
     force: true
 
+# tuicr wants ~/.config/tuicr/config.toml. configs/ holds it under a .toml
+# suffix so the repository shows what it is, the same way pi- files carry
+# their prefix.
+- name: Create the tuicr config directory
+  ansible.builtin.file:
+    path: "{{ home }}/.config/tuicr"
+    state: directory
+    mode: "0755"
+
+- name: Link the tuicr configuration
+  ansible.builtin.file:
+    src: "{{ bootstrap_repo }}/configs/tuicr.toml"
+    dest: "{{ home }}/.config/tuicr/config.toml"
+    state: link
+    force: true
+
 # pi reads AGENTS.md from its agent directory and applies it in every working
 # directory; see the note on pi_config_dir. The mode is 0700 rather than 0755
 # because auth.json lands in the same directory.

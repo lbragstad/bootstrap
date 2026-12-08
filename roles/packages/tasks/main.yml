@@ -17,3 +17,7 @@
 # each package list for mason.
 - name: Install the pi coding agent
   ansible.builtin.import_tasks: pi.yml
+
+# Same story: tuicr takes a release binary on both platforms — see tuicr_url.
+- name: Install tuicr
+  ansible.builtin.import_tasks: tuicr.yml
