@@ -4,3 +4,6 @@
 # :edit and :e open files in neovim.
 editor = "nvim"
 diff_view = "side-by-side"
+
+# Wrap long diff lines. Toggle at runtime with :set wrap!
+wrap = true
