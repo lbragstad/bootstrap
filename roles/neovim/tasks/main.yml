@@ -103,26 +103,37 @@
     PATH: "{{ local_bin }}:{{ homebrew_prefix }}/bin:{{ ansible_facts['env']['PATH'] }}"
     GOTOOLCHAIN: auto
   block:
-    # plugins.lua clones packer itself on first start, but it does so as a side
-    # effect of a run that is expected to fail, which means a clone that fails
-    # for a real reason looks identical to a normal first boot. Cloning it here
-    # instead keeps the failure visible and makes PackerSync below safe to run:
-    # without packer the PackerComplete autocmd never fires and headless nvim
-    # hangs until the task times out.
-    - name: Install packer
+    # plugins.lua can clone lazy.nvim itself, but a clone that fails for a
+    # real reason then looks like a normal first boot. Clone it here instead
+    # so the failure stays visible and the Lazy sync below is safe to run.
+    # The "stable" tag checks out as a detached HEAD, and lazy's lockfile
+    # writer then finds no branch for itself and asserts, so clone the
+    # default branch instead.
+    - name: Install lazy.nvim
       ansible.builtin.git:
-        repo: https://github.com/wbthomason/packer.nvim
-        dest: "{{ home }}/.local/share/nvim/site/pack/packer/start/packer.nvim"
+        repo: https://github.com/folke/lazy.nvim.git
+        dest: "{{ home }}/.local/share/nvim/lazy/lazy.nvim"
         depth: 1
-        version: master
         update: "{{ bootstrap_update | bool }}"
       tags: [update]
 
-    - name: Synchronise neovim plugins
+    # Leftover from packer, which is archived upstream and calls API that
+    # nvim 0.13 removed — see the plugins.lua rewrite. nvim still sources
+    # ~/.local/share/nvim/site/pack/packer/start on startup, so remove the
+    # dead clone, otherwise it loads packer next to lazy.nvim.
+    - name: Remove the unused packer clone
+      ansible.builtin.file:
+        path: "{{ home }}/.local/share/nvim/site/pack/packer"
+        state: absent
+
+    - name: Synchronize neovim plugins
       ansible.builtin.command:
-        cmd: nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync'
-      # PackerSync reports progress on stderr with no machine-readable summary,
-      # so there is nothing reliable to derive a changed state from.
+        cmd: nvim --headless -c 'Lazy! sync' -c 'quitall'
+      # The bang form :Lazy! sync runs without the UI and waits for the
+      # install to finish, so a plain quitall is safe: lazy emits no event to
+      # hang an autocmd on. Lazy reports progress on stderr with no
+      # machine-readable summary, so there is nothing to derive a changed
+      # state from.
       changed_when: false
       timeout: 600
       tags: [update]

@@ -1,98 +1,77 @@
-local fn = vim.fn
-
--- Automatically install packer
-local install_path = fn.stdpath "data" .. "/site/pack/packer/start/packer.nvim"
-if fn.empty(fn.glob(install_path)) > 0 then
-  PACKER_BOOTSTRAP = fn.system {
+-- Plugin management uses lazy.nvim. The playbook clones lazy.nvim into
+-- stdpath("data")/lazy/lazy.nvim, so this file does not clone it. Keep the
+-- clone code for the case where nvim starts outside the playbook.
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+  -- --filter=blob:none makes a partial clone: git downloads file contents
+  -- only when nvim needs them, so the clone stays small.
+  vim.fn.system {
     "git",
     "clone",
-    "--depth",
-    "1",
-    "https://github.com/wbthomason/packer.nvim",
-    install_path,
+    "--filter=blob:none",
+    "https://github.com/folke/lazy.nvim.git",
+    lazypath,
   }
-  print "Installing packer. Close and reopen Neovim..."
-  vim.cmd [[packadd packer.nvim]]
 end
+-- The playbook clones the default branch, so stay on a branch checkout here
+-- too: a tag or detached checkout makes lazy's lockfile writer find no branch
+-- for itself and fail.
+vim.opt.rtp:prepend(lazypath)
 
--- Automatically reload this file when saved
-vim.cmd [[
-  augroup packer_user_config
-    autocmd!
-    autocmd BufWritePost plugins.lua source <afile> | PackerSync
-  augroup end
-]]
+require("lazy").setup {
+  -- Load every plugin at startup, the way packer "start" plugins loaded
+  -- before. cmp.lua and lsp/init.lua require their plugins at startup and
+  -- are not written for lazy loading.
+  defaults = { lazy = false },
+  change_detection = { notify = false },
+  spec = {
+    { "nvim-lua/popup.nvim" }, -- Popup API implementation for neovim
+    { "nvim-lua/plenary.nvim" }, -- Lua functions that many plugins use
 
--- Gracefully handle failures if packer isn't available
-local status_ok, packer = pcall(require, "packer")
-if not status_ok then
-  return
-end
+    -- Completion plugins and snippets
+    { "hrsh7th/nvim-cmp" },
+    { "hrsh7th/cmp-buffer" },
+    { "hrsh7th/cmp-path" },
+    { "hrsh7th/cmp-cmdline" },
+    { "hrsh7th/cmp-nvim-lsp" },
+    { "saadparwaiz1/cmp_luasnip" },
+    { "L3MON4D3/LuaSnip" },
+    { "rafamadriz/friendly-snippets" },
 
--- Use a pop-up window
-packer.init {
-  display = {
-    open_fn = function()
-      return require("packer.util").float { border = "rounded" }
-    end,
+    -- Telescope
+    { "nvim-telescope/telescope.nvim" },
+
+    -- LSP plugins
+    { "ray-x/lsp_signature.nvim" },
+    { "williamboman/mason.nvim" },
+    { "williamboman/mason-lspconfig.nvim" },
+    { "neovim/nvim-lspconfig" },
+
+    -- Syntax highlighting. The playbook installs the parsers with the
+    -- tree-sitter CLI.
+    { "nvim-treesitter/nvim-treesitter" },
+
+    -- File explorer. nvim-web-devicons is listed as its own spec because
+    -- both nvim-tree and barbar need it; under packer it appeared twice, as
+    -- the "requires" entry of each. The nvim-tree setup call moves the
+    -- config function over unchanged from the old packer spec.
+    { "kyazdani42/nvim-web-devicons" }, -- File icons for nvim-tree and barbar
+    {
+      "kyazdani42/nvim-tree.lua",
+      config = function()
+        require("nvim-tree").setup {
+          actions = {
+            open_file = {
+              window_picker = {
+                enable = false,
+              },
+            },
+          },
+        }
+      end,
+    },
+
+    -- Tabline
+    { "romgrk/barbar.nvim" },
   },
 }
-
-return packer.startup(function(use)
-  use "wbthomason/packer.nvim" -- Have packer manage itself
-  use "nvim-lua/popup.nvim" -- An implementation of the Popup API from vim in Neovim
-  use "nvim-lua/plenary.nvim" -- Useful lua functions used by lots of plugins
-
-  -- Completion plugins and snippets
-  use "hrsh7th/nvim-cmp"
-  use "hrsh7th/cmp-buffer"
-  use "hrsh7th/cmp-path"
-  use "hrsh7th/cmp-cmdline"
-  use "hrsh7th/cmp-nvim-lsp"
-  use "saadparwaiz1/cmp_luasnip"
-  use "L3MON4D3/LuaSnip"
-  use "rafamadriz/friendly-snippets"
-
-  -- Telescope
-  use "nvim-telescope/telescope.nvim"
-
-  -- LSP plugins
-  use "ray-x/lsp_signature.nvim"
-  use "williamboman/mason.nvim"
-  use "williamboman/mason-lspconfig.nvim"
-  use "neovim/nvim-lspconfig"
-
-  -- Syntax highlighting
-  -- Install languages using :TSInstall $LANGUAGE (:TSInstall python)
-  use {
-    "nvim-treesitter/nvim-treesitter",
-    run = ":TSUpdate",
-  }
-
-  -- File explorer
-  use {
-    'kyazdani42/nvim-tree.lua',
-    requires = {
-      'kyazdani42/nvim-web-devicons', -- optional, for file icon
-    },
-    config = function() require'nvim-tree'.setup {
-      actions = {
-        open_file = {
-          window_picker = {
-            enable = false
-          }
-        }
-      }
-    } end
-  }
-
-  -- tabline
-  use {
-    'romgrk/barbar.nvim',
-    requires = {'kyazdani42/nvim-web-devicons'}
-  }
-
-  if PACKER_BOOTSTRAP then
-    require("packer").sync()
-  end
-end)
