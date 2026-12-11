@@ -149,6 +149,20 @@ tuicr_url: >-
   https://github.com/agavra/tuicr/releases/download/v{{ tuicr_version }}/tuicr-{{
   tuicr_version }}-{{ tuicr_target }}.tar.gz
 
+# The OpenShift client ships no rpm and no Homebrew formula that tracks the
+# current release, so both platforms take the client archive from Red Hat's
+# mirror. The "stable" alias moves with the latest OpenShift release, so no
+# version pin exists and --tags update re-downloads the archive. The mirror
+# groups assets by CPU architecture, and the macOS arm64 archive lives under
+# the aarch64 path with the same asset name as the x86_64 one.
+oc_arch: >-
+  {{ 'aarch64' if ansible_facts['architecture'] in ['arm64', 'aarch64'] else 'x86_64' }}
+oc_asset: >-
+  {{ 'mac' if ansible_facts['os_family'] == 'Darwin' else 'linux' }}
+oc_url: >-
+  https://mirror.openshift.com/pub/openshift-v4/{{ oc_arch }}/clients/ocp/stable/openshift-client-{{
+  oc_asset }}.tar.gz
+
 # The pi coding agent ships only on npm, so both platforms install it the same
 # way. A plain npm install -g writes to the npm prefix, which is /usr/local on
 # Fedora and the brew prefix on macOS; both need sudo, and everything else

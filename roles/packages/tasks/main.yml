@@ -21,3 +21,8 @@
 # Same story: tuicr takes a release binary on both platforms — see tuicr_url.
 - name: Install tuicr
   ansible.builtin.import_tasks: tuicr.yml
+
+# The oc client archive comes from Red Hat's mirror on both platforms — see
+# oc_url.
+- name: Install the oc client
+  ansible.builtin.import_tasks: oc.yml

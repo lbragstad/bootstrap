@@ -1,0 +1,24 @@
+---
+# Upstream publishes stable client archives under a fixed "stable" alias, so
+# so the install always fetches the current release with no version pin.
+# The idempotency problem is ant's: unarchive re-downloads on every run, so
+# check the binary first. On bootstrap_update the task re-downloads and
+# replaces the binary, so --tags update stays current. The archive also
+# holds kubectl, which overlaps with a system kubectl, so unpack only oc.
+- name: Check for an installed oc
+  ansible.builtin.command:
+    cmd: "{{ local_bin }}/oc version --client"
+  register: packages_oc
+  changed_when: false
+  failed_when: false
+  tags: [update]
+
+- name: Install oc
+  ansible.builtin.unarchive:
+    src: "{{ oc_url }}"
+    dest: "{{ local_bin }}"
+    remote_src: true
+    include: [oc]
+    mode: "0755"
+  when: packages_oc.rc != 0 or bootstrap_update | bool
+  tags: [update]
